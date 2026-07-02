@@ -78,4 +78,57 @@ document.addEventListener('DOMContentLoaded', () => {
             links.forEach(link => link.style.color = '#1e293b');
         }
     });
+
+    // 5. News Slider Navigation
+    const newsSlider = document.getElementById('news-slider');
+    const prevBtn = document.getElementById('news-prev-btn');
+    const nextBtn = document.getElementById('news-next-btn');
+    const dots = document.querySelectorAll('#news-slider-dots .dot');
+
+    if (newsSlider && prevBtn && nextBtn) {
+        const getScrollAmount = () => {
+            const firstCard = newsSlider.querySelector('.news-card');
+            return firstCard ? firstCard.offsetWidth + 24 : 374; // card width + gap (24px = 1.5rem)
+        };
+
+        prevBtn.addEventListener('click', () => {
+            newsSlider.scrollBy({
+                left: -getScrollAmount(),
+                behavior: 'smooth'
+            });
+        });
+
+        nextBtn.addEventListener('click', () => {
+            newsSlider.scrollBy({
+                left: getScrollAmount(),
+                behavior: 'smooth'
+            });
+        });
+
+        // Update active dot on scroll
+        newsSlider.addEventListener('scroll', () => {
+            const scrollLeft = newsSlider.scrollLeft;
+            const cardWidth = getScrollAmount();
+            const activeIndex = Math.round(scrollLeft / cardWidth);
+
+            dots.forEach((dot, index) => {
+                if (index === activeIndex) {
+                    dot.classList.add('active');
+                } else {
+                    dot.classList.remove('active');
+                }
+            });
+        });
+
+        // Add click events to dots
+        dots.forEach((dot, index) => {
+            dot.addEventListener('click', () => {
+                const cardWidth = getScrollAmount();
+                newsSlider.scrollTo({
+                    left: index * cardWidth,
+                    behavior: 'smooth'
+                });
+            });
+        });
+    }
 });
