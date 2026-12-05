@@ -132,8 +132,12 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 6. Gallery Lightbox for Featured News Images
-    const galleryItems = Array.from(document.querySelectorAll('.gallery-item[data-lightbox]'))
+    // 6. COP31 Article Modal & Image Lightbox
+    const articleModal = document.getElementById('cop31-article-modal');
+    const articleTriggers = document.querySelectorAll('.cop31-article-trigger');
+    const articleClose = document.getElementById('cop31-modal-close');
+
+    const galleryItems = Array.from(document.querySelectorAll('[data-lightbox]'))
         .sort((a, b) => Number(a.dataset.order || 0) - Number(b.dataset.order || 0));
     const lightboxModal = document.getElementById('lightbox-modal');
     const lightboxImg = document.getElementById('lightbox-img');
@@ -141,6 +145,43 @@ document.addEventListener('DOMContentLoaded', () => {
     const lightboxClose = document.getElementById('lightbox-close');
     const lightboxPrev = document.getElementById('lightbox-prev');
     const lightboxNext = document.getElementById('lightbox-next');
+
+    const updateBodyScrollLock = () => {
+        const anyOpen = (articleModal && articleModal.classList.contains('active')) ||
+            (lightboxModal && lightboxModal.classList.contains('active'));
+        document.body.style.overflow = anyOpen ? 'hidden' : '';
+    };
+
+    if (articleModal && articleClose) {
+        const openArticleModal = (e) => {
+            e.preventDefault();
+            articleModal.classList.add('active');
+            articleModal.setAttribute('aria-hidden', 'false');
+            updateBodyScrollLock();
+        };
+
+        const closeArticleModal = () => {
+            articleModal.classList.remove('active');
+            articleModal.setAttribute('aria-hidden', 'true');
+            updateBodyScrollLock();
+        };
+
+        articleTriggers.forEach(trigger => {
+            trigger.addEventListener('click', openArticleModal);
+        });
+
+        articleClose.addEventListener('click', closeArticleModal);
+        articleModal.addEventListener('click', (e) => {
+            if (e.target === articleModal) closeArticleModal();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && articleModal.classList.contains('active') &&
+                (!lightboxModal || !lightboxModal.classList.contains('active'))) {
+                closeArticleModal();
+            }
+        });
+    }
 
     if (galleryItems.length > 0 && lightboxModal) {
         let currentIndex = 0;
@@ -150,10 +191,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const item = galleryItems[currentIndex];
             const src = item.getAttribute('data-lightbox');
             const caption = item.getAttribute('data-caption') || '';
-            const alt = item.querySelector('img')?.getAttribute('alt') || caption;
 
             lightboxImg.src = src;
-            lightboxImg.alt = alt;
+            lightboxImg.alt = caption;
             lightboxCaption.textContent = caption;
         };
 
@@ -161,17 +201,23 @@ document.addEventListener('DOMContentLoaded', () => {
             showImage(index);
             lightboxModal.classList.add('active');
             lightboxModal.setAttribute('aria-hidden', 'false');
-            document.body.style.overflow = 'hidden';
+            updateBodyScrollLock();
         };
 
         const closeLightbox = () => {
             lightboxModal.classList.remove('active');
             lightboxModal.setAttribute('aria-hidden', 'true');
-            document.body.style.overflow = '';
+            updateBodyScrollLock();
         };
 
         galleryItems.forEach((item, index) => {
             item.addEventListener('click', () => openLightbox(index));
+        });
+
+        document.querySelectorAll('[data-lightbox-index]').forEach(thumb => {
+            thumb.addEventListener('click', () => {
+                openLightbox(Number(thumb.getAttribute('data-lightbox-index') || 0));
+            });
         });
 
         lightboxClose.addEventListener('click', closeLightbox);
